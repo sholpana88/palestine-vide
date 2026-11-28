@@ -2,7 +2,7 @@ import asyncio, os, subprocess, math
 from PIL import Image, ImageDraw, ImageFont
 import edge_tts
 
-W, H = 1280, 720
+W, H = 720, 1280
 OUT = "output"
 os.makedirs(OUT, exist_ok=True)
 VOICE = "kk-KZ-AigulNeural"
@@ -36,27 +36,27 @@ def make_frame(title, subtitle, idx, t):
         d.rectangle((x+18,H-100-h+25,x+28,H-100-h+45), fill=(190,145,80,70))
         d.rectangle((x+48,H-100-h+55,x+58,H-100-h+75), fill=(190,145,80,55))
     # Palestinian flag motif
-    fy = 95
-    d.rectangle((W-300,fy,W-70,fy+42), fill=(245,245,240,230))
-    d.rectangle((W-300,fy+42,W-70,fy+84), fill=(20,20,20,235))
-    d.rectangle((W-300,fy+84,W-70,fy+126), fill=(0,125,75,235))
-    d.polygon([(W-300,fy),(W-220,fy+63),(W-300,fy+126)], fill=(205,35,50,245))
+    fy = 90
+    d.rectangle((W-250,fy,W-50,fy+30), fill=(245,245,240,230))
+    d.rectangle((W-250,fy+30,W-50,fy+60), fill=(20,20,20,235))
+    d.rectangle((W-250,fy+60,W-50,fy+90), fill=(0,125,75,235))
+    d.polygon([(W-250,fy),(W-190,fy+45),(W-250,fy+90)], fill=(205,35,50,245))
     d.rectangle((0,H-96,W,H), fill=(0,0,0,130))
-    d.text((W//2,245), title, font=font(58,True), fill=(255,255,255), anchor="mm", stroke_width=1, stroke_fill=(0,0,0))
+    d.text((W//2,460), title, font=font(40,True), fill=(255,255,255), anchor="mm", stroke_width=1, stroke_fill=(0,0,0))
     # wrap subtitle
     words, lines, line = subtitle.split(), [], ""
-    f = font(31)
+    f = font(28)
     for word in words:
         test = (line+" "+word).strip()
-        if d.textbbox((0,0),test,font=f)[2] > 1040:
+        if d.textbbox((0,0),test,font=f)[2] > 580:
             lines.append(line); line=word
         else: line=test
     if line: lines.append(line)
-    y = 340
+    y = 570
     for line in lines:
         d.text((W//2,y),line,font=f,fill=(240,240,240),anchor="mm")
-        y += 48
-    d.text((W//2,H-48),"🇵🇸  ПАЛЕСТИНАҒА БЕЙБІТШІЛІК",font=font(24,True),fill=(255,255,255),anchor="mm")
+        y += 52
+    d.text((W//2,H-48),"🇵🇸  ПАЛЕСТИНАҒА БЕЙБІТШІЛІК",font=font(22,True),fill=(255,255,255),anchor="mm")
     return im
 
 async def main():
@@ -72,7 +72,7 @@ async def main():
     cmd=["ffmpeg","-y"]
     cmd += inputs
     cmd += ["-i",f"{OUT}/voice.mp3","-filter_complex",
-      "".join(f"[{i}:v]scale=1280:720,zoompan=z='min(zoom+0.0004,1.06)':d=1:s=1280x720:fps=25,setsar=1[v{i}];" for i in range(len(SCENES))) +
+      "".join(f"[{i}:v]scale=720:1280,zoompan=z='min(zoom+0.0004,1.06)':d=1:s=720x1280:fps=25,setsar=1[v{i}];" for i in range(len(SCENES))) +
       "".join(f"[v{i}]" for i in range(len(SCENES))) + f"concat=n={len(SCENES)}:v=1:a=0[v]",
       "-map","[v]","-map",f"{len(SCENES)}:a","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac","-shortest","-movflags","+faststart",f"{OUT}/palestine-kazakh.mp4"]
     subprocess.run(cmd,check=True)
